@@ -29,7 +29,7 @@ h1{font-size:clamp(28px,5vw,40px);font-weight:800;margin:0 0 14px;line-height:1.
 h2{font-size:22px;font-weight:800;margin:36px 0 10px;}
 p{font-size:17px;color:var(--ink);margin:0 0 18px;}
 .lede{font-size:19px;color:var(--ink-soft);}
-.card-list{display:grid;gap:14px;margin-top:28px;}
+.guide-list{display:grid;gap:14px;margin-top:28px;}
 .guide-card{display:block;background:var(--card);border-radius:var(--radius-md);padding:22px 24px;text-decoration:none;box-shadow:0 5px 0 rgba(0,0,0,.05);}
 .guide-card b{display:block;font-size:18px;color:var(--ink);margin-bottom:6px;}
 .guide-card span{font-size:14.5px;color:var(--ink-soft);}

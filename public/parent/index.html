@@ -56,6 +56,9 @@
   .field input,.field select{font:inherit;font-size:16px;text-transform:none;letter-spacing:0;
     font-weight:400;color:var(--ink);padding:12px 14px;border:2px solid #EFE9DA;border-radius:14px;
     background:#fff;min-height:48px;width:100%}
+  /* Text fields use the same pill, line and height as the homepage and account
+     inputs. The select below keeps its own box so the menu stays a menu. */
+  .field input{padding:14px 18px;border-radius:999px;height:56px;min-height:0}
   /* The select itself, not the label. A native menulist ignores min-height and
      line-height and stays about 25px; appearance:none lets those properties size it. */
   select#giftDest{box-sizing:border-box;display:block;width:100%;min-height:44px;height:44px;

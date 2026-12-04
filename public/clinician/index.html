@@ -41,6 +41,9 @@
   /* The module fills these after it arrives. The first paint already holds a
      short record, so a slow phone does not shift the sheet or the licence. */
   #narrative{min-height:18rem}
+  #narrative.example-in,.row.did-act{animation:rec-in 240ms ease}
+  @keyframes rec-in{from{opacity:.4}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){#narrative.example-in,.row.did-act{animation:none}}
   #adherence{min-height:13rem}
   #targets{min-height:12rem}
   .narrative p a{white-space:normal;max-width:100%;flex-wrap:wrap}
@@ -188,6 +191,7 @@
   <div class="row">
     <button class="primary" onclick="window.print()">Print / save as PDF</button>
     <button id="btnJson">Copy underlying data</button>
+    <button type="button" id="btnShare">Copy link</button>
     <button id="btnDemo">Load a worked example</button>
   </div>
 
@@ -210,8 +214,8 @@
       claim, and why nothing leaves the family's device →</a></p>
       <div class="row" style="margin-top:14px">
         <input id="proEmail" type="email" placeholder="you@clinic.com" autocomplete="email"
-               style="flex:1;min-width:200px;font:inherit;font-size:16px;padding:11px 16px;
-                      border-radius:999px;border:2px solid var(--line);color:var(--ink);background:#fff">
+               style="flex:1;min-width:200px;font:inherit;font-size:16px;padding:14px 18px;height:56px;
+                      box-sizing:border-box;border-radius:999px;border:2px solid #EFE9DA;color:var(--ink);background:#fff">
         <button id="btnUse">Check my licence</button>
         <a class="primary" id="btnBuy" href="/pricing">Buy a licence — $39</a>
       </div>
@@ -304,10 +308,61 @@ function render(rec) {
   applyPro();
 }
 
+function markRow() {
+  const row = $('btnJson').parentElement;
+  row.classList.remove('did-act');
+  void row.offsetWidth;
+  row.classList.add('did-act');
+}
+$('btnShare').addEventListener('click', async () => {
+  markRow();
+  const url = location.href;
+  let copied = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(url);
+      copied = true;
+    }
+  } catch { copied = false; }
+  if (copied) {
+    $('btnShare').textContent = 'Copied';
+    setTimeout(() => { $('btnShare').textContent = 'Copy link'; }, 1600);
+    return;
+  }
+  let note = document.getElementById('shareFallback');
+  if (!note) {
+    note = document.createElement('p');
+    note.id = 'shareFallback';
+    note.style.cssText = 'flex-basis:100%;margin:8px 0 0;font-size:16px;overflow-wrap:anywhere';
+    $('btnShare').parentElement.appendChild(note);
+  }
+  note.textContent = url;
+  $('btnShare').textContent = 'Link is below';
+});
 $('btnJson').addEventListener('click', async () => {
-  await navigator.clipboard.writeText(JSON.stringify(record, null, 2));
-  $('btnJson').textContent = 'Copied';
-  setTimeout(() => { $('btnJson').textContent = 'Copy underlying data'; }, 1600);
+  markRow();
+  const text = JSON.stringify(record, null, 2);
+  let copied = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    }
+  } catch { copied = false; }
+  if (copied) {
+    $('btnJson').textContent = 'Copied';
+    setTimeout(() => { $('btnJson').textContent = 'Copy underlying data'; }, 1600);
+    return;
+  }
+  let box = document.getElementById('jsonFallback');
+  if (!box) {
+    box = document.createElement('pre');
+    box.id = 'jsonFallback';
+    box.style.cssText = 'flex-basis:100%;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0;font:inherit;font-size:16px;line-height:1.4';
+    $('btnJson').parentElement.appendChild(box);
+  }
+  box.textContent = text;
+  $('btnJson').textContent = 'Select the data below';
 });
 
 /* ── Professional edition ──────────────────────────────────────────────────
@@ -540,6 +595,10 @@ function loadWorkedExample() {
   log.push({ target: 'r_initial', word: 'rope', tier: 'tap', forced: false, verdict: 'clear', at: t0, level: 2 });
   log.push({ target: 'r_initial', word: 'rope', tier: 'gop-webgpu', forced: true, verdict: 'unsure', at: t0, level: 2 });
   render(buildRecord(log, { now: t0 + 28 * 86400000 }));
+  const told = $('narrative');
+  told.classList.remove('example-in');
+  void told.offsetWidth;
+  told.classList.add('example-in');
 }
 
 $('btnDemo').addEventListener('click', loadWorkedExample);

@@ -11,6 +11,27 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/guides/shared.css">
 <link rel="stylesheet" href="/mobile.css">
+<style>
+.try-session{margin:4px 0 8px;background:var(--card);border-radius:var(--radius-md);box-shadow:0 5px 0 rgba(0,0,0,.05);padding:16px;}
+.try-sky{border-radius:var(--radius-md);background:linear-gradient(180deg,var(--sky-top),var(--sky-bottom));min-height:132px;display:flex;align-items:flex-end;justify-content:center;padding:12px;transition:background 240ms ease;}
+.try-sky.asleep{background:linear-gradient(180deg,#243036,#3A4650);}
+.try-pip{width:64px;height:76px;position:relative;}
+.try-body{position:absolute;inset:18% 8% 0;background:linear-gradient(160deg,var(--grass),var(--grass-deep));border-radius:48% 48% 46% 46% / 58% 58% 42% 42%;box-shadow:inset 0 -8px 12px rgba(0,0,0,.10),inset 0 6px 10px rgba(255,255,255,.35);}
+.try-eye{position:absolute;width:18%;height:20%;background:#fff;border-radius:50%;top:38%;}
+.try-eye.l{left:24%;}.try-eye.r{right:24%;}
+.try-eye::after{content:"";position:absolute;width:42%;height:42%;background:var(--ink);border-radius:50%;left:29%;top:32%;}
+.try-sky.asleep .try-body{transform:translateY(6px);transition:transform 240ms ease;}
+.try-ask{font-size:16px;font-weight:700;margin:14px 0 10px;}
+.try-choices{display:flex;flex-wrap:wrap;gap:8px;}
+.try-choice,.try-share{font:inherit;font-size:16px;font-weight:800;min-height:44px;padding:10px 18px;border-radius:999px;border:2px solid #EFE9DA;background:#fff;color:var(--ink);cursor:pointer;}
+.try-result{margin-top:14px;}
+.try-result p{font-size:16px;margin:0 0 10px;}
+.try-result.show{animation:try-in 240ms ease;}
+@keyframes try-in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .try-sky,.try-sky.asleep .try-body,.try-result.show{animation:none;transition:none;}
+}
+</style>
 <meta property="og:type" content="article">
 <meta property="og:title" content="Toddler learning games that end without a meltdown">
 <meta property="og:description" content="A five-point check for any toddler learning game: does it end on its own?">
@@ -51,6 +72,25 @@
 
   <h2>5. Can you try it before you sign up?</h2>
   <p>You should be able to watch a session, including how it ends, before you pay for anything. Pip's practice starts free, and kids never sign in.</p>
+  <div class="try-session">
+    <div class="try-sky" id="trySky">
+      <div class="try-pip" aria-hidden="true"><div class="try-body"><i class="try-eye l"></i><i class="try-eye r"></i></div></div>
+    </div>
+    <p class="try-ask" id="tryAsk">Pip says: find red. Then the sky gets dark, and you tuck Pip in.</p>
+    <div class="try-choices" role="group" aria-label="Find the color">
+      <button type="button" class="try-choice" data-color="red">Red</button>
+      <button type="button" class="try-choice" data-color="blue">Blue</button>
+      <button type="button" class="try-choice" data-color="yellow">Yellow</button>
+    </div>
+    <div class="try-result" id="tryResult" hidden>
+      <p>Pip is asleep. That's the end of the session.</p>
+      <p>A full session is free. <a href="/play">Play with Pip</a>. <a href="/unlock">Family play</a> keeps every goodbye.</p>
+    </div>
+    <div class="try-choices" style="margin-top:10px">
+      <button type="button" class="try-share" id="tryShare">Copy link</button>
+    </div>
+    <p class="try-ask" id="tryLink" hidden></p>
+  </div>
 
   <h2>The short version</h2>
   <ul>
@@ -71,6 +111,47 @@
     <div class="links"><a href="/">Home</a> · <a href="/guides">Guides</a> · <a href="/privacy">Privacy</a></div>
   </footer>
 </div>
+<script>
+(function () {
+  const ask = document.getElementById('tryAsk');
+  const sky = document.getElementById('trySky');
+  const result = document.getElementById('tryResult');
+  const share = document.getElementById('tryShare');
+  const linkNote = document.getElementById('tryLink');
+  document.querySelectorAll('.try-choice').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const color = btn.getAttribute('data-color');
+      if (color !== 'red') {
+        ask.textContent = 'Pip shakes their head, gently. The color was red.';
+        return;
+      }
+      ask.textContent = 'You found red. Pip yawns, and the sky goes dark.';
+      sky.classList.add('asleep');
+      result.hidden = false;
+      result.classList.remove('show');
+      void result.offsetWidth;
+      result.classList.add('show');
+    });
+  });
+  share.addEventListener('click', async () => {
+    const url = location.origin + '/play';
+    let copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+        copied = true;
+      }
+    } catch (e) { copied = false; }
+    if (copied) {
+      share.textContent = 'Copied';
+      return;
+    }
+    linkNote.hidden = false;
+    linkNote.textContent = url;
+    share.textContent = 'Link is below';
+  });
+})();
+</script>
 <script type="module">
   // Parent-facing page: measured, with no identifier of any kind. Child-facing
   // surfaces (/words, /play) send nothing at all. See engine/measure.js.
