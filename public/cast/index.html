@@ -37,7 +37,8 @@
 .demo .pipbox{width:min(54vw,210px);aspect-ratio:1;margin:18px auto 14px;}
 .demo .demo-count{display:block;text-align:center;font-weight:800;background:rgba(255,255,255,.85);border-radius:999px;padding:8px 14px;margin:0 auto 12px;max-width:300px;font-size:17px;}
 .demo-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px;}
-.demo-sw{width:46px;height:46px;border-radius:50%;border:4px solid #fff;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.1);}
+.demo-sw{width:46px;height:46px;border-radius:50%;border:4px solid #fff;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.1);background:transparent;padding:0;font:inherit;overflow:hidden;display:inline-flex;}
+.demo-sw-fill{display:block;width:100%;height:100%;border-radius:50%;pointer-events:none;}
 .demo-sw[aria-pressed="true"]{border-color:var(--ink);}
 .demo-btn{min-height:46px;padding:8px 16px;border-radius:999px;border:2px solid #fff;background:rgba(255,255,255,.9);font:inherit;font-weight:800;font-size:16px;cursor:pointer;color:var(--ink);}
 .demo-btn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink);}
@@ -232,7 +233,7 @@ const draw = (mood = "happy") => mountPip(document.getElementById("demoPip"), { 
 const row = document.getElementById("demoColors");
 row.innerHTML = pick.map((id) => {
   const c = COLORS.find((x) => x.id === id);
-  return `<button type="button" class="demo-sw" style="background:${c.hex}" data-c="${id}" aria-label="${c.label}" aria-pressed="${id === state.color}"></button>`;
+  return `<button type="button" class="demo-sw" data-c="${id}" aria-label="${c.label}" aria-pressed="${id === state.color}"><span class="demo-sw-fill" style="background:${c.hex}"></span></button>`;
 }).join("");
 row.addEventListener("click", (e) => {
   const b = e.target.closest("[data-c]");
