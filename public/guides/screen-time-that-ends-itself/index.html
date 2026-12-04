@@ -11,6 +11,44 @@
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/guides/shared.css">
 <link rel="stylesheet" href="/mobile.css">
+<style>
+  /* Same card as the guide's closing row. A sun wash behind it fades to a
+     small dusk tint on first view — opacity only, 400ms. */
+  .story-box{
+    position:relative;
+    z-index:0;
+    margin:18px 0 0;
+    padding:22px 24px 18px;
+    background:var(--card);
+    border-radius:var(--radius-lg);
+    box-shadow:0 3px 14px rgba(0,0,0,.05);
+  }
+  .story-box h2{margin-top:0;}
+  .story-box p:last-child{margin-bottom:0;}
+  .story-box::before,
+  .story-box::after{
+    content:"";
+    position:absolute;
+    z-index:-1;
+    inset:-7px;
+    border-radius:calc(var(--radius-lg) + 6px);
+    pointer-events:none;
+  }
+  .story-box::before{
+    background:linear-gradient(180deg,var(--sky-top),color-mix(in srgb,var(--sky-top) 35%,var(--ink)));
+    opacity:.16;
+  }
+  .story-box::after{
+    background:linear-gradient(180deg,var(--sun),color-mix(in srgb,var(--sun) 72%,var(--coral)));
+    opacity:.32;
+  }
+  .story-box.is-seen::after{animation:story-sun-dusk 400ms ease forwards;}
+  @keyframes story-sun-dusk{from{opacity:.32}to{opacity:0}}
+  @media (prefers-reduced-motion: reduce){
+    .story-box::after,
+    .story-box.is-seen::after{animation:none;opacity:0;}
+  }
+</style>
 <meta property="og:type" content="article">
 <meta property="og:title" content="The screen time that ends without a fight">
 <meta property="og:description" content="Pip gets sleepy and asks to be tucked in, so the goodbye is something your child does with you, not to them.">
@@ -45,6 +83,29 @@
 
   <h2>What we deliberately left out</h2>
   <p>No streak to protect, no "come back tomorrow" nag, no paywall dressed up as a bedtime. If Pip's goodnight were gamified — a bonus for logging off on time, say — it would put the same performance pressure back on the ending that we're trying to remove from the potty routine and everywhere else. An ending you're rewarded for isn't really yours; see our <a href="/guides/potty-training-without-pressure">guide on why Pip's routines aren't scored</a> for the longer version of that argument.</p>
+
+  <section class="story-box story-wait" aria-labelledby="goodbye-story">
+    <h2 id="goodbye-story">How Pip's goodbye came to be</h2>
+    <p>At first, free play ran out after five minutes, and a countdown cut the session off, sometimes before Pip's goodnight. That goodnight is the whole point. So now a playtime that has started is never cut short: if free time runs out, the grown-up's note waits until after the goodbye.</p>
+  </section>
+  <noscript><style>.story-box::after{animation:story-sun-dusk 400ms ease forwards}</style></noscript>
+  <script>
+    (function () {
+      var box = document.querySelector(".story-box");
+      if (!box || typeof IntersectionObserver !== "function" || !window.matchMedia) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var io = new IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (!entries[i].isIntersecting) continue;
+          box.classList.remove("story-wait");
+          box.classList.add("is-seen");
+          io.disconnect();
+          return;
+        }
+      }, { threshold: 0.4 });
+      io.observe(box);
+    })();
+  </script>
 
   <h2>What this doesn't replace</h2>
   <p>Pip's goodnight makes the <i>handoff</i> gentler — it doesn't set how much screen time is right for your child, and we're not going to pretend an app should decide that for you. The Parent Corner is where you're in control of what's on; the sleepy goodbye is just how we hand the moment back once you've decided it's time.</p>
